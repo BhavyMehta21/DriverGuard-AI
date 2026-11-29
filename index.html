@@ -1,0 +1,260 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriverGuard AI | Driver Monitoring</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DG</div>
+        <div>
+          <strong>DriverGuard</strong>
+          <span>AI SAFETY SYSTEM</span>
+        </div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <a class="nav-item active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-item" href="#monitor"><span>◉</span> Live monitoring</a>
+      <a class="nav-item" href="#events"><span>≋</span> Event history</a>
+
+      <div class="sidebar-bottom">
+        <div class="connection-dot"></div>
+        <div>
+          <strong>Browser camera</strong>
+          <span>Frames processed by AI backend</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="overview">
+
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">DRIVER SAFETY / OVERVIEW</div>
+          <h1>Monitoring dashboard</h1>
+          <p>Real-time fatigue and yawning analysis</p>
+        </div>
+
+        <div class="top-actions">
+          <span class="local-pill"><i></i> CAMERA SESSION</span>
+          <button id="startBtn" class="button primary">Start monitoring</button>
+          <button id="stopBtn" class="button secondary">Stop</button>
+        </div>
+      </header>
+
+      <section class="hero-strip">
+        <div>
+          <span class="hero-kicker">AI DRIVER ASSIST</span>
+          <h2>Stay alert. Arrive safely.</h2>
+          <p>Live facial landmark tracking with eye-closure and yawn analysis.</p>
+        </div>
+
+        <div class="hero-symbol">◉</div>
+
+        <div class="hero-status">
+          <span class="mini-label">SYSTEM STATUS</span>
+          <strong id="systemState">INITIALIZING</strong>
+          <span id="systemHint">Connecting to AI monitoring service</span>
+        </div>
+      </section>
+
+      <section class="metrics-grid">
+
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>DRIVER STATUS</span>
+            <span class="metric-icon cyan">◉</span>
+          </div>
+          <strong id="driverStatus" class="metric-value">INITIALIZING</strong>
+          <div class="metric-foot">
+            <span class="status-dot" id="driverDot"></span>
+            <span id="faceStatus">Waiting for face tracking</span>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>AVERAGE EYE RATIO</span>
+            <span class="metric-icon blue">⌁</span>
+          </div>
+          <strong id="earValue" class="metric-value">—</strong>
+          <div class="metric-foot">Threshold <b>0.200</b></div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>DROWSINESS ALERTS</span>
+            <span class="metric-icon red">!</span>
+          </div>
+          <strong id="alertValue" class="metric-value">0</strong>
+          <div class="metric-foot">
+            Current alarm <b id="alarmLevel">Level 1</b>
+          </div>
+        </article>
+
+        <article class="metric-card">
+          <div class="metric-head">
+            <span>YAWN COUNT</span>
+            <span class="metric-icon amber">↗</span>
+          </div>
+          <strong id="yawnValue" class="metric-value">0 <small>/ 10</small></strong>
+          <div class="metric-foot">Resets automatically after 10 yawns</div>
+        </article>
+
+      </section>
+
+      <section class="content-grid" id="monitor">
+
+        <article class="panel camera-panel">
+
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">LIVE FEED</span>
+              <h3>Camera monitoring</h3>
+            </div>
+            <span class="live-chip"><i></i> LIVE</span>
+          </div>
+
+          <div class="camera-frame">
+
+            <!-- Annotated camera feed from Flask -->
+            <img
+              id="videoFeed"
+              src="/video_feed"
+              alt="Annotated driver camera feed"
+            >
+
+            <div id="cameraPlaceholder" class="camera-placeholder">
+              <div class="camera-symbol">◉</div>
+              <strong>Waiting for camera feed</strong>
+              <span>Click Start monitoring to activate your camera.</span>
+            </div>
+
+            <!-- Hidden browser camera -->
+            <video
+              id="cameraInput"
+              autoplay
+              muted
+              playsinline
+              style="display:none;"
+            ></video>
+
+            <!-- Hidden frame capture canvas -->
+            <canvas
+              id="frameCanvas"
+              style="display:none;"
+            ></canvas>
+
+          </div>
+
+          <div class="camera-meta">
+            <span><i class="legend-eye"></i> Eye landmarks</span>
+            <span><i class="legend-mouth"></i> Mouth landmarks</span>
+            <span id="fpsValue">FPS —</span>
+          </div>
+
+        </article>
+
+        <article class="panel telemetry-panel">
+
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">BIOMETRIC SIGNALS</span>
+              <h3>Live telemetry</h3>
+            </div>
+            <span class="tiny-badge">REAL TIME</span>
+          </div>
+
+          <div class="signal-row">
+            <div>
+              <span>Left eye EAR</span>
+              <strong id="leftEar">—</strong>
+            </div>
+            <div class="signal-bar"><span id="leftBar"></span></div>
+          </div>
+
+          <div class="signal-row">
+            <div>
+              <span>Right eye EAR</span>
+              <strong id="rightEar">—</strong>
+            </div>
+            <div class="signal-bar"><span id="rightBar"></span></div>
+          </div>
+
+          <div class="signal-row">
+            <div>
+              <span>Eye closure duration</span>
+              <strong id="closureValue">0.0 s</strong>
+            </div>
+            <div class="signal-bar"><span id="closureBar"></span></div>
+          </div>
+
+          <div class="signal-row">
+            <div>
+              <span>Mouth opening ratio</span>
+              <strong id="mouthValue">—</strong>
+            </div>
+            <div class="signal-bar amber-bar"><span id="mouthBar"></span></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="session-line">
+            <span>Session duration</span>
+            <strong id="sessionValue">00:00:00</strong>
+          </div>
+
+          <div class="session-line">
+            <span>Yawn status</span>
+            <strong id="yawnStatus">NOT DETECTED</strong>
+          </div>
+
+          <div class="session-line">
+            <span>Face tracking</span>
+            <strong id="faceTracking">Waiting</strong>
+          </div>
+
+        </article>
+
+      </section>
+
+      <section class="panel events-panel" id="events">
+
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">SYSTEM ACTIVITY</span>
+            <h3>Recent event history</h3>
+          </div>
+          <span class="tiny-badge">LATEST 12</span>
+        </div>
+
+        <div id="eventList" class="event-list">
+          <div class="empty-event">
+            No events yet. Start monitoring to populate the activity feed.
+          </div>
+        </div>
+
+      </section>
+
+      <footer>
+        DriverGuard AI · Computer-vision prototype · Not a certified vehicle safety system.
+      </footer>
+
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>
