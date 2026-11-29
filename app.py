@@ -29,7 +29,7 @@ except ImportError:
 
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "face_landmarker.task"
+MODEL_PATH = Path("/opt/render/project/src/face_landmarker.task")
 
 EAR_THRESHOLD = 0.20
 EYE_CLOSED_SECONDS = 1.5
